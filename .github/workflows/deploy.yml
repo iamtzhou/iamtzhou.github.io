@@ -16,15 +16,22 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+      - name: Prepare temporary 404 page
+        run: |
+          mkdir offline-site
+          cat > offline-site/404.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <meta charset="utf-8">
+          <title>404 Not Found</title>
+          <h1>404 Not Found</h1>
+          </html>
+          HTML
 
-      - name: Install, build, and upload site
-        uses: withastro/action@v6
+      - name: Upload 404 page
+        uses: actions/upload-pages-artifact@v4
         with:
-          node-version: 24
-          package-manager: npm
-          build-cmd: npm run build
+          path: offline-site
 
   deploy:
     needs: build
